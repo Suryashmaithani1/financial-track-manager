@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Financial Track Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="top-bar">
+            <h1>Financial Track Manager</h1>
+            <div class="user-info">
+                <span>Hi, {{ username }}!</span>
+                <a href="/logout" class="logout-btn">Logout</a>
+            </div>
+        </div>
+        
+        <div class="summary">
+            <div class="card"><h3>Current Balance</h3><p>₹{{ balance }}</p></div>
+            <div class="card income"><h3>Total Income</h3><p>+₹{{ income }}</p></div>
+            <div class="card expense"><h3>Total Expense</h3><p>-₹{{ expense }}</p></div>
+        </div>
+
+        <form action="/add" method="POST" class="tx-form">
+            <input type="text" name="title" placeholder="Title (e.g. Whey Protein, Diet)" required>
+            <input type="number" step="0.01" name="amount" placeholder="Amount (₹)" required>
+            <select name="type">
+                <option value="expense">Expense (-)</option>
+                <option value="income">Income (+)</option>
+            </select>
+            <select name="category">
+                <option value="Food & Diet">Food & Diet</option>
+                <option value="Gym & Fitness">Gym & Fitness</option>
+                <option value="College & Study">College & Study</option>
+                <option value="Travel">Travel</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Allowance / Income">Allowance / Income</option>
+                <option value="Other">Other</option>
+            </select>
+            <input type="date" name="date" required>
+            <button type="submit">+ Add</button>
+        </form>
+
+        <div class="analytics-row">
+            <div class="chart-box">
+                <canvas id="expenseChart"></canvas>
+            </div>
+
+            <div class="filter-box">
+                <h3>Filter Transactions</h3>
+                <form action="/" method="GET" class="filter-form">
+                    <select name="category">
+                        <option value="All" {{ 'selected' if selected_category == 'All' else '' }}>All Categories</option>
+                        <option value="Food & Diet" {{ 'selected' if selected_category == 'Food & Diet' else '' }}>Food & Diet</option>
+                        <option value="Gym & Fitness" {{ 'selected' if selected_category == 'Gym & Fitness' else '' }}>Gym & Fitness</option>
+                        <option value="College & Study" {{ 'selected' if selected_category == 'College & Study' else '' }}>College & Study</option>
+                        <option value="Travel" {{ 'selected' if selected_category == 'Travel' else '' }}>Travel</option>
+                        <option value="Shopping" {{ 'selected' if selected_category == 'Shopping' else '' }}>Shopping</option>
+                        <option value="Allowance / Income" {{ 'selected' if selected_category == 'Allowance / Income' else '' }}>Allowance / Income</option>
+                        <option value="Other" {{ 'selected' if selected_category == 'Other' else '' }}>Other</option>
+                    </select>
+                    <input type="month" name="month" value="{{ selected_month }}">
+                    <div class="filter-actions">
+                        <button type="submit">Apply Filter</button>
+                        <a href="/" class="reset-btn">Reset</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <h2>Recent Transactions</h2>
+        <table>
+            <tr>
+                <th>Date</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Amount</th>
+                <th>Action</th>
+            </tr>
+            {% for t in transactions %}
+            <tr>
+                <td>{{ t.date }}</td>
+                <td>{{ t.title }}</td>
+                <td>{{ t.category }}</td>
+                <td class="{{ 'badge-income' if t.type == 'income' else 'badge-expense' }}">
+                    {{ '+' if t.type == 'income' else '-' }}₹{{ t.amount }}
+                </td>
+                <td>
+                    <form action="/delete/{{ t.id }}" method="POST" style="display:inline;">
+                        <button type="submit" class="del-btn">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <script>
+        const labels = {{ chart_labels | tojson }};
+        const dataValues = {{ chart_values | tojson }};
+
+        if (labels.length > 0) {
+            new Chart(document.getElementById('expenseChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: dataValues,
+                        backgroundColor: ['#2563eb', '#16a34a', '#f59e0b', '#dc2626', '#8b5cf6', '#06b6d4']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

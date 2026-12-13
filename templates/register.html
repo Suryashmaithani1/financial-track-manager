@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register - Financial Track Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="auth-container">
+        <h2>Create Account</h2>
+        {% if error %}<p class="error-msg">{{ error }}</p>{% endif %}
+        <form action="/register" method="POST" class="auth-form">
+            <input type="text" name="username" placeholder="Your Name (e.g. Suryash)" required>
+            <input type="email" name="email" placeholder="Email Address" required>
+            <input type="password" name="password" placeholder="Create Password" required>
+            <button type="submit">Sign Up</button>
+        </form>
+        <p class="auth-link">Already account hai? <a href="/login">Login karo</a></p>
+    </div>
+</body>
+</html>
